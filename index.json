@@ -1,7 +1,7 @@
 {
   "format": "minmin-pack-index",
   "format_version": 1,
-  "updated": "2026-11-13",
+  "updated": "2026-12-18",
   "store": {
     "name": "Kho cài đặt MinMin",
     "url": "https://github.com/haincbbg-coder/minmin-store"
@@ -3330,7 +3330,7 @@
         "vi": "44 skill chính chủ Anthropic cho chủ doanh nghiệp nhỏ: tình hình kinh doanh, dòng tiền, đòi công nợ, trả hoá đơn, quảng cáo, nội dung mạng xã hội, tìm khách, tuyển người, tồn kho, chốt sổ tháng và thuế.",
         "en": "44 official Anthropic skills for small business owners: business pulse, cash flow, invoice chasing, paying bills, ads, social content, finding leads, hiring, inventory, month-end close and taxes."
       },
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": {
         "name": "Anthropic",
         "url": "https://github.com/anthropics/knowledge-work-plugins"
@@ -3342,15 +3342,15 @@
       },
       "tier": "data",
       "verified": true,
-      "updated": "2026-11-13",
+      "updated": "2026-12-18",
       "homepage": "https://github.com/haincbbg-coder/minmin-store/tree/main/packs/minmin.anthropic-small-business",
       "source": "https://github.com/anthropics/knowledge-work-plugins",
       "license": "Apache-2.0",
       "upstream": {
         "repo": "anthropics/knowledge-work-plugins",
         "ref": "main",
-        "commit": "02717ef04446b6ef5aa4b8af15bb536d79f42ed0",
-        "synced": "2026-11-13"
+        "commit": "8c4d3998a134409430a7596fff7167de6260ed16",
+        "synced": "2026-12-18"
       },
       "provides": {
         "skills": [
@@ -3401,9 +3401,9 @@
         ]
       },
       "download": {
-        "url": "dist/minmin-anthropic-small-business-1.0.1.zip",
-        "sha256": "4c4e81f9fc02ca527a6d48bafedc82d3a98869a2217c095b8cb2a6513a96e480",
-        "size": 569923
+        "url": "dist/minmin-anthropic-small-business-1.0.2.zip",
+        "sha256": "92b84087771f09c9e8406c87b401cf4e9d41fd9b94117946116e208489c101d8",
+        "size": 573572
       }
     },
     {
