@@ -28,6 +28,21 @@ AI bên ngoài dùng đúng bộ công cụ MinMin đã có (kết nối MCP, br
 | `minmin_chat_result` | Đọc câu trả lời khi MinMin làm lâu | Mọi mức |
 | `minmin_chat_note` | Ghi lại cuộc chat bên ChatGPT/Claude vào MinMin: bạn hỏi gì, đã chốt gì | Ghi nháp, Toàn quyền |
 
+## Cửa chỉ tạo nhạc (bản 2.2.0)
+
+Muốn Claude **tự tạo nhạc hằng ngày** (lịch tự chạy) mà không cho nó đụng gì khác của MinMin, dán địa chỉ thứ hai
+trên trang của gói, dạng `https://ten-mien-cua-ban/ext/minmin-gate/mcp-nhac`, thay cho địa chỉ chính.
+
+- Cùng bước đăng nhập và Cho phép như cửa chính.
+- AI đó chỉ thấy **một** công cụ: `minmin_am_thanh` của Xưởng Âm Thanh. Nó tìm preset Music Studio, tạo bài theo
+  preset hoặc mô tả, lời hoặc không lời, dài tới 2 giờ, vòng lặp liền mạch, xem tiến độ và lấy link tải 24 giờ.
+- Không chạy lệnh, không đọc brain, không nhắn vào hội thoại. Mức quyền bạn chọn cho cửa chính không áp vào cửa này.
+- Bài nằm ở **Phòng Voice > Xưởng Pro > Bản đã đọc** và trừ token như bấm trên web.
+- Cần MinMin CD 3.27.0 hoặc MinMinOS 26.12.40 trở lên, và máy nhà có MinMin Worker + Xưởng Âm Thanh.
+
+Ví dụ nhắn Claude: "Dùng MinMin tạo một bài preset Nhạc nền thời trang cao cấp, không lời, 30 phút, lặp liền mạch,
+xong thì gửi link tải."
+
 ## Cần có gì
 
 - **MinMin OS 0.440.0 trở lên.** Bản cũ hơn thì gói bị tắt kèm lý do ngay lúc cài.

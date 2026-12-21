@@ -208,6 +208,36 @@ check("Read-only level: no minmin_chat_send, find and read stay", "minmin_chat_s
 G.dat_muc_quyen(plugin_ctx, "full")
 
 # ============================================================
+# 2b. Music-only door (2.2.0): same OAuth, only minmin_am_thanh, fixed "auto" level
+# ============================================================
+r = stranger.get("/.well-known/oauth-protected-resource/ext/minmin-gate/mcp-nhac")
+check("music door discovery: its own resource", r.status_code == 200
+      and r.json().get("resource", "").endswith("/ext/minmin-gate/mcp-nhac")
+      and r.json().get("resource_name") == "MinMin Music", r.text[:200])
+r = rpc(stranger, "/ext/minmin-gate/mcp-nhac", "tools/list")
+check("music door without a token: 401 pointing at its own metadata", r.status_code == 401
+      and "oauth-protected-resource/ext/minmin-gate/mcp-nhac" in r.headers.get("www-authenticate", ""),
+      r.headers.get("www-authenticate", ""))
+names = [t["name"] for t in rpc(stranger, "/ext/minmin-gate/mcp-nhac", "tools/list", token=tok).json()["result"]["tools"]]
+check("music door lists exactly minmin_am_thanh", names == ["minmin_am_thanh"], names)
+G.dat_muc_quyen(plugin_ctx, "suggest")
+names = [t["name"] for t in rpc(stranger, "/ext/minmin-gate/mcp-nhac", "tools/list", token=tok).json()["result"]["tools"]]
+check("music door keeps its own level when the main door is Read-only", names == ["minmin_am_thanh"], names)
+G.dat_muc_quyen(plugin_ctx, "full")
+r = rpc(stranger, "/ext/minmin-gate/mcp-nhac", "tools/call", {"name": "minmin_chat_find", "arguments": {"query": "x"}},
+        token=tok)
+j = r.json()
+check("music door refuses the chat tools", "error" in j or (j.get("result") or {}).get("isError"), str(j)[:200])
+tool = rpc(stranger, "/ext/minmin-gate/mcp-nhac", "tools/list", token=tok).json()["result"]["tools"][0]
+if "bai_hat" in (((tool.get("inputSchema") or {}).get("properties") or {}).get("op") or {}).get("enum", []):
+    r = rpc(stranger, "/ext/minmin-gate/mcp-nhac", "tools/call",
+            {"name": "minmin_am_thanh", "arguments": {"op": "preset", "q": "vinahouse"}}, token=tok)
+    txt = r.json()["result"]["content"][0]["text"]
+    check("music door: Music Studio presets", "Preset Music Studio" in txt and "vinahouse" in txt, txt[:200])
+else:
+    print("skip Music Studio ops: this MinMin OS is older than 3.27.0")
+
+# ============================================================
 # 3. Post into a chat
 # ============================================================
 ss = main.get_store()

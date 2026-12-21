@@ -2368,7 +2368,7 @@
         "vi": "Cổng cho ChatGPT, Claude và AI khác làm việc cùng MinMin. AI đó đọc hội thoại của MinMin, tư vấn cho bạn, và khi bạn đồng ý thì nhắn thẳng vào khung chat để MinMin làm tiếp. Bạn xem được tiến độ, MinMin nhớ lại cho lần sau. Cần MinMin 0.440.0 trở lên, mật khẩu quản trị và tên miền https.",
         "en": "A gate for ChatGPT, Claude and other AIs to work with MinMin. The AI reads your MinMin chats, advises you, and once you agree posts straight into the chat so MinMin carries on. You watch the progress, MinMin remembers it next time. Needs MinMin 0.440.0 or newer, an admin password and an https domain."
       },
-      "version": "2.1.0",
+      "version": "2.2.0",
       "author": {
         "name": "MinMin"
       },
@@ -2383,9 +2383,9 @@
       "homepage": "https://github.com/haincbbg-coder/minmin-store/tree/main/packs/minmin.gate",
       "icon": "packs/minmin.gate/assets/minmin-gate.png",
       "download": {
-        "url": "dist/minmin-gate-2.1.0.zip",
-        "sha256": "6f59e0b863444182ef8b2e81e7c1dfea7bf7195b3b7f7e47e77b28c03c66c864",
-        "size": 28664
+        "url": "dist/minmin-gate-2.2.0.zip",
+        "sha256": "dad9bad067a547ec076f29681b106d55749d0363669fb30b762e5aabc0b93220",
+        "size": 30058
       },
       "replaces": [
         "minmin.minmin-trong-chatgpt"

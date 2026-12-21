@@ -26,6 +26,12 @@ Bước "Cho phép" dựa vào ĐĂNG NHẬP DASHBOARD sẵn có (mật khẩu +
 
 Cần MinMin 0.64.26 trở lên: bản đó mở `ctx.register_http` và `ctx.register_well_known`.
 
+2.2.0: cửa CHỈ TẠO NHẠC `/ext/minmin-gate/mcp-nhac`. Cùng OAuth, cùng trang Cho phép, nhưng hub chỉ trả đúng
+tool `minmin_am_thanh` (Xưởng Âm Thanh: preset Music Studio, tạo bài tới 2 giờ, tiến độ, link tải 24 giờ) ở mức
+"auto" cố định: không chạy lệnh, không đọc brain, không nhắn vào hội thoại, không đụng mức quyền của cửa chính.
+Hợp cho lịch tự chạy của Claude tạo nhạc hằng ngày. Cần MinMin có `tool_allowlist` ở hub và op=bai_hat
+(MinMin CD 3.27.0, MinMinOS 26.12.40); bản cũ hơn thì cửa này trả lỗi đọc được, cửa chính không đổi.
+
 Ranh giới an toàn
 -----------------
 - MinMin chưa có mật khẩu quản trị thì mọi cửa OAuth trả 404: cửa đồng ý dựa vào đăng nhập.
@@ -59,6 +65,11 @@ MAX_CLIENT = 20                     # chặn ai đó đăng ký client tới đ�
 MAX_YEU_CAU = 100
 MUC_QUYEN = ("full", "auto", "suggest")
 MUC_MAC_DINH = "full"               # quyết định 2026-09-10 của chủ repo: MinMin tự làm
+# Cửa chỉ nhạc (2.2.0): đúng một tool, mức cố định. "auto" đủ cho tool `safe` (xếp việc nhạc), chặn mọi việc ra
+# ngoài; tool khác không lọt vì hub lọc theo danh sách TRƯỚC khi model thấy (mcp_hub._scope_tools).
+CUA_NHAC = "mcp-nhac"
+CUA_NHAC_TOOL = ("minmin_am_thanh",)
+CUA_NHAC_MUC = "auto"
 
 _HOST_REDIRECT = ("chatgpt.com", "chat.openai.com", "claude.ai", "claude.com")
 _DUOI_REDIRECT = (".chatgpt.com", ".openai.com", ".claude.ai", ".claude.com", ".anthropic.com")
@@ -138,24 +149,24 @@ def metadata_as(ctx, goc: str) -> dict:
     }
 
 
-def metadata_pr(ctx, goc: str, slug: str = "") -> dict:
+def metadata_pr(ctx, goc: str, slug: str = "", cua: str = "mcp") -> dict:
     return {
-        "resource": goc + _p(ctx, "mcp", slug),
+        "resource": goc + _p(ctx, cua, slug),
         "authorization_servers": [goc],
         "scopes_supported": ["minmin"],
         "bearer_methods_supported": ["header"],
-        "resource_name": "MinMin",
+        "resource_name": "MinMin Music" if cua == CUA_NHAC else "MinMin",
     }
 
 
-def www_authenticate(ctx, goc: str, mo_ta: str = "", slug: str = "") -> str:
+def www_authenticate(ctx, goc: str, mo_ta: str = "", slug: str = "", cua: str = "mcp") -> str:
     """Câu thách thức trả kèm 401. ChatGPT đọc `resource_metadata` để biết đi đâu đăng nhập.
     `mo_ta` PHẢI là ASCII: header HTTP chỉ nhận Latin-1, viết tiếng Việt vào là trả 500."""
     mo_ta = mo_ta.encode("ascii", "ignore").decode()
     phan = ['Bearer realm="minmin"', 'error="invalid_token"']
     if mo_ta:
         phan.append(f'error_description="{mo_ta}"')
-    phan.append(f'resource_metadata="{goc}/.well-known/oauth-protected-resource{_p(ctx, "mcp", slug)}"')
+    phan.append(f'resource_metadata="{goc}/.well-known/oauth-protected-resource{_p(ctx, cua, slug)}"')
     return ", ".join(phan)
 
 
@@ -575,6 +586,7 @@ def _trang_loi(cau: str, status: int = 400):
 def _trang_cai_dat(ctx, request):
     goc = _goc(request)
     url = goc + _p(ctx, "mcp")
+    url_nhac = goc + _p(ctx, CUA_NHAC)
     muc = muc_quyen(ctx)
     https = goc.startswith("https://")
     if not _co_mat_khau():
@@ -592,7 +604,12 @@ def _trang_cai_dat(ctx, request):
 <p class="phu"><b>ChatGPT:</b> Settings, Apps &amp; Connectors, bật Developer mode, rồi Create. Ô "MCP Server URL", xác thực OAuth.</p>
 <p class="phu"><b>Claude:</b> Settings, Connectors, Add custom connector. Dán địa chỉ rồi bấm Add.</p>
 <div class="hop"><input id="url" readonly value="{html.escape(url)}">
-<button class="phu-nut" id="chep" type="button">Chép</button></div>
+<button class="phu-nut chep" data-o="url" type="button">Chép</button></div>
+<p class="phu"><b>Chỉ cho tạo nhạc</b> (an toàn cho lịch tự chạy hằng ngày của Claude): dán địa chỉ này thay
+địa chỉ trên. AI đó chỉ thấy công cụ Xưởng Âm Thanh (preset, tạo bài tới 2 giờ, tiến độ, link tải), không chạy lệnh,
+không đọc brain, không nhắn vào hội thoại, mức quyền bên dưới không áp cho cửa này.</p>
+<div class="hop"><input id="url-nhac" readonly value="{html.escape(url_nhac)}">
+<button class="phu-nut chep" data-o="url-nhac" type="button">Chép</button></div>
 {canh_bao}
 <h2>2. Mức quyền của AI bên ngoài</h2>
 <select id="muc">{chon}</select>
@@ -601,13 +618,13 @@ def _trang_cai_dat(ctx, request):
 <button class="phu-nut" id="ngat" type="button">Ngắt mọi kết nối</button>
 <script>
 const tb = document.getElementById("tb");
-document.getElementById("chep").onclick = async (ev) => {{
-  const o = document.getElementById("url");
+document.querySelectorAll(".chep").forEach((nut) => nut.onclick = async (ev) => {{
+  const o = document.getElementById(ev.target.dataset.o);
   try {{ await navigator.clipboard.writeText(o.value); }}
   catch (x) {{ o.select(); document.execCommand("copy"); }}
   ev.target.textContent = "Đã chép";
   setTimeout(() => ev.target.textContent = "Chép", 1500);
-}};
+}});
 async function goi(duong, body) {{
   const r = await fetch(duong, {{method: "POST", credentials: "same-origin",
     headers: {{"Content-Type": "application/json"}}, body: JSON.stringify(body || {{}})}});
@@ -671,6 +688,8 @@ def register(ctx):
         if not _co_mat_khau():
             return _tat()
         duoi = request.url.path[len("/.well-known/oauth-protected-resource"):].rstrip("/")
+        if duoi == _p(ctx, CUA_NHAC).rstrip("/"):
+            return _json(metadata_pr(ctx, _goc(request), cua=CUA_NHAC))
         if duoi not in ("", _p(ctx, "mcp"), _p(ctx, "mcp", SLUG_CU)):
             return _tat()
         return _json(metadata_pr(ctx, _goc(request), SLUG_CU if duoi == _p(ctx, "mcp", SLUG_CU) else ""))
@@ -777,6 +796,33 @@ def register(ctx):
 
     ctx.register_http("mcp", mcp, methods=("POST",), public=True, no_cookie=True)
     ctx.register_http("mcp", mcp_khac, methods=("GET", "DELETE"), public=True, no_cookie=True)
+
+    # ---- MCP chỉ nhạc (2.2.0) ----
+    async def mcp_nhac(request, ctx):
+        if not _co_mat_khau():
+            return _tat()
+        from starlette.responses import JSONResponse
+        raw = str(request.headers.get("authorization") or "")
+        raw = raw[7:].strip() if raw[:7].lower() == "bearer " else ""
+        if not kiem_token(ctx, raw):
+            return JSONResponse(
+                {"error": "unauthorized", "error_description": "reconnect from Claude or ChatGPT"},
+                status_code=401,
+                headers={"WWW-Authenticate": www_authenticate(
+                    ctx, _goc(request), "missing, invalid or expired token", cua=CUA_NHAC)})
+        import inspect
+        import mcp_hub
+        if "tool_allowlist" not in inspect.signature(mcp_hub.tra_loi_jsonrpc).parameters:
+            return JSONResponse({"jsonrpc": "2.0", "id": None, "error": {
+                "code": -32000, "message": "This MinMin is too old for the music-only door: update MinMin."}},
+                status_code=501)
+        # gate=None: không có bốn tool chat của cửa chính. raw_vault=None: brain MinMin tự suy, kết quả bài
+        # vẫn vào Phòng Voice > Bản đã đọc như bấm trên web.
+        return await mcp_hub.tra_loi_jsonrpc(request, CUA_NHAC_MUC, include_plugins=True, include_ambient=False,
+                                             raw_vault=None, gate=None, tool_allowlist=list(CUA_NHAC_TOOL))
+
+    ctx.register_http(CUA_NHAC, mcp_nhac, methods=("POST",), public=True, no_cookie=True)
+    ctx.register_http(CUA_NHAC, mcp_khac, methods=("GET", "DELETE"), public=True, no_cookie=True)
 
     # ---- trang của gói (lõi MinMin đòi phiên trình duyệt thật cho cả ba) ----
     ctx.register_http("", lambda request, ctx: _trang_cai_dat(ctx, request))
