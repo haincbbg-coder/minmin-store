@@ -8,7 +8,7 @@ format: minmin-pack
 spec: 1
 
 id: minmin.gate
-version: 2.1.0
+version: 2.2.0
 replaces:
   - minmin.minmin-trong-chatgpt
 
